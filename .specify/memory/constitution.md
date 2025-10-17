@@ -1,14 +1,14 @@
 <!--
 Sync Impact Report:
-- Version change: [NEW] → 1.0.0 (initial constitution)
-- Added sections: All sections (new constitution)
-- Modified principles: N/A (new constitution)
-- Removed sections: N/A (new constitution)
+- Version change: 1.0.0 → 1.1.0 (added data storage principle)
+- Added sections: VI. Data Storage Reproducibility (new principle)
+- Modified principles: N/A
+- Removed sections: N/A
 - Templates requiring updates: 
-  ✅ .specify/templates/plan-template.md (Constitution Check section updated with specific principles)
-  ✅ .specify/templates/spec-template.md (aligned with testing requirements - no changes needed)
-  ✅ .specify/templates/tasks-template.md (updated test requirements from optional to mandatory)
-  ✅ .codebuddy/commands/*.md (verified no agent-specific references need updating)
+  ✅ .specify/templates/plan-template.md (Constitution Check section updated with new principle)
+  ✅ .specify/templates/spec-template.md (aligned with storage requirements - no changes needed)
+  ✅ .specify/templates/tasks-template.md (updated to include containerization and migration tasks)
+  ✅ .codebuddy/commands/*.md (no command files exist - verified no updates needed)
 - Follow-up TODOs: None
 -->
 
@@ -41,6 +41,11 @@ Solutions MUST start simple and grow only when complexity is justified by clear 
 
 **Rationale**: Simple systems are easier to understand, debug, and maintain. Fewer dependencies reduce security risks, update overhead, and system fragility.
 
+### VI. Data Storage Reproducibility
+All systems involving data storage MUST implement containerized deployment with versioned database migrations to ensure reproducible environments. Database schema changes MUST be managed through migration scripts that can be applied consistently across development, staging, and production environments. Container configurations MUST be version-controlled and include all necessary dependencies.
+
+**Rationale**: Containerization with version migration ensures consistent deployments, eliminates environment-specific issues, and enables reliable rollbacks. This approach reduces deployment risks and ensures reproducible system behavior across all environments.
+
 ## Technical Standards
 
 All code MUST follow established style guides and pass automated linting. Performance requirements MUST be defined upfront and verified through automated testing. Security considerations MUST be addressed in design phase, not retrofitted.
@@ -59,4 +64,4 @@ This constitution supersedes all other development practices and guidelines. All
 
 Amendments to this constitution require consensus from the development team and must include migration plans for existing code. All team members are responsible for upholding these standards and ensuring compliance in their work.
 
-**Version**: 1.0.0 | **Ratified**: 2025-10-16 | **Last Amended**: 2025-10-16
+**Version**: 1.1.0 | **Ratified**: 2025-10-16 | **Last Amended**: 2025-10-17

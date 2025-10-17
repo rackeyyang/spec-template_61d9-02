@@ -36,6 +36,7 @@
 - [ ] **Rigorous Testing Standards**: Unit and integration test plans are defined
 - [ ] **User Experience Consistency**: Design maintains consistent patterns and terminology
 - [ ] **Simplicity and Minimal Dependencies**: Solution avoids over-engineering and unnecessary dependencies
+- [ ] **Data Storage Reproducibility**: If data storage is involved, containerization and versioned migrations are planned
 
 ## Project Structure
 
