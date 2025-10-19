@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>现代播客网站 - 交互式原型</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .header p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .info-card {
+            background: #f8fafc;
+            padding: 24px;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+        .info-card h3 {
+            margin: 0 0 12px 0;
+            color: #1e293b;
+            font-size: 1.1rem;
+        }
+        .info-card p {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+        .pages-section {
+            margin-bottom: 40px;
+        }
+        .pages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+        }
+        .page-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+        .page-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+            transform: translateY(-2px);
+        }
+        .page-card h3 {
+            margin: 0 0 8px 0;
+            color: #1e293b;
+            font-size: 1.2rem;
+        }
+        .page-card .page-number {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .page-card p {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+        .features-list {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        .features-list ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .features-list li {
+            margin: 4px 0;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0 0 24px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .specs-section {
+            margin-top: 40px;
+        }
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .spec-table th {
+            background: #f1f5f9;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #334155;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .spec-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .spec-table tr:last-child td {
+            border-bottom: none;
+        }
+        .color-swatch {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+            vertical-align: middle;
+            border: 1px solid #e2e8f0;
+        }
+        .notes-section {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        .notes-section h3 {
+            margin: 0 0 12px 0;
+            color: #92400e;
+        }
+        .notes-section ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .notes-section li {
+            margin: 6px 0;
+            color: #92400e;
+        }
+        .footer {
+            background: #f8fafc;
+            padding: 30px 40px;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎧 现代播客网站</h1>
+            <p>交互式原型 - 设计参考和实现指南</p>
+        </div>
+        
+        <div class="content">
+            <!-- 项目信息 -->
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>📋 项目信息</h3>
+                    <p><strong>功能分支:</strong> 001-podcast-website<br>
+                    <strong>创建日期:</strong> 2025-10-19<br>
+                    <strong>状态:</strong> 原型完成</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3>🎨 设计规范</h3>
+                    <p><strong>框架:</strong> TailwindCSS 3.4+<br>
+                    <strong>响应式:</strong> 移动优先设计<br>
+                    <strong>可访问性:</strong> WCAG 2.2 AA标准</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3>📱 兼容性</h3>
+                    <p><strong>浏览器:</strong> Chrome, Firefox, Safari, Edge<br>
+                    <strong>设备:</strong> 桌面端、平板、手机<br>
+                    <strong>最小宽度:</strong> 320px</p>
+                </div>
+            </div>
+
+            <!-- 原型页面 -->
+            <h2 class="section-title">原型页面</h2>
+            <div class="pages-grid">
+                <a href="01-home.html" class="page-card">
+                    <div class="page-number">01</div>
+                    <h3>网站首页</h3>
+                    <p>展示推荐播客频道、热门节目和分类导航的主页面</p>
+                    <div class="features-list">
+                        <ul>
+                            <li>Hero区域和CTA按钮</li>
+                            <li>推荐频道网格布局</li>
+                            <li>热门节目列表</li>
+                            <li>分类浏览区域</li>
+                            <li>响应式导航栏</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="02-login.html" class="page-card">
+                    <div class="page-number">02</div>
+                    <h3>用户登录</h3>
+                    <p>用户认证页面，支持邮箱登录和社交登录</p>
+                    <div class="features-list">
+                        <ul>
+                            <li>邮箱密码登录表单</li>
+                            <li>密码显示/隐藏切换</li>
+                            <li>记住我和忘记密码</li>
+                            <li>社交登录按钮</li>
+                            <li>表单验证和错误提示</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="03-register.html" class="page-card">
+                    <div class="page-number">03</div>
+                    <h3>用户注册</h3>
+                    <p>新用户注册页面，包含完整的表单验证</p>
+                    <div class="features-list">
+                        <ul>
+                            <li>用户名、邮箱、密码输入</li>
+                            <li>实时密码强度检测</li>
+                            <li>密码确认匹配验证</li>
+                            <li>服务条款同意</li>
+                            <li>社交注册选项</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="04-channels.html" class="page-card">
+                    <div class="page-number">04</div>
+                    <h3>频道列表</h3>
+                    <p>播客频道浏览页面，支持筛选和排序</p>
+                    <div class="features-list">
+                        <ul>
+                            <li>频道卡片网格布局</li>
+                            <li>分类和排序筛选</li>
+                            <li>网格/列表视图切换</li>
+                            <li>订阅和收藏功能</li>
+                            <li>分页导航</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="05-channel-detail.html" class="page-card">
+                    <div class="page-number">05</div>
+                    <h3>频道详情</h3>
+                    <p>单个播客频道的详细信息和节目列表</p>
+                    <div class="features-list">
+                        <ul>
+                            <li>频道信息展示</li>
+                            <li>统计数据和操作按钮</li>
+                            <li>标签页导航</li>
+                            <li>节目列表和播放</li>
+                            <li>相关频道推荐</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="06-profile.html" class="page-card">
+                    <div class="page-number">06</div>
+                    <h3>个人中心</h3>
+                    <p>用户个人资料和活动管理页面</p>
+                    <div class="features-list">
+                        <ul>
+                            <li>用户信息和统计</li>
+                            <li>侧边栏导航</li>
+                            <li>活动时间线</li>
+                            <li>个性化推荐</li>
+                            <li>收听统计图表</li>
+                        </ul>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 设计规范 -->
+            <div class="specs-section">
+                <h2 class="section-title">设计规范</h2>
+                
+                <h3>颜色系统</h3>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>用途</th>
+                            <th>颜色</th>
+                            <th>Tailwind类名</th>
+                            <th>十六进制值</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>主色调</td>
+                            <td><span class="color-swatch" style="background-color: #3b82f6;"></span>Primary</td>
+                            <td>bg-primary-500, text-primary-500</td>
+                            <td>#3b82f6</td>
+                        </tr>
+                        <tr>
+                            <td>主色调悬停</td>
+                            <td><span class="color-swatch" style="background-color: #2563eb;"></span>Primary Hover</td>
+                            <td>hover:bg-primary-600</td>
+                            <td>#2563eb</td>
+                        </tr>
+                        <tr>
+                            <td>背景色</td>
+                            <td><span class="color-swatch" style="background-color: #ffffff;"></span>White</td>
+                            <td>bg-white</td>
+                            <td>#ffffff</td>
+                        </tr>
+                        <tr>
+                            <td>页面背景</td>
+                            <td><span class="color-swatch" style="background-color: #f9fafb;"></span>Gray 50</td>
+                            <td>bg-gray-50</td>
+                            <td>#f9fafb</td>
+                        </tr>
+                        <tr>
+                            <td>主要文本</td>
+                            <td><span class="color-swatch" style="background-color: #111827;"></span>Gray 900</td>
+                            <td>text-gray-900</td>
+                            <td>#111827</td>
+                        </tr>
+                        <tr>
+                            <td>次要文本</td>
+                            <td><span class="color-swatch" style="background-color: #6b7280;"></span>Gray 500</td>
+                            <td>text-gray-500</td>
+                            <td>#6b7280</td>
+                        </tr>
+                        <tr>
+                            <td>边框</td>
+                            <td><span class="color-swatch" style="background-color: #e5e7eb;"></span>Gray 200</td>
+                            <td>border-gray-200</td>
+                            <td>#e5e7eb</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>字体规范</h3>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>元素</th>
+                            <th>Tailwind类名</th>
+                            <th>计算值</th>
+                            <th>用途</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>H1标题</td>
+                            <td>text-4xl md:text-5xl font-bold</td>
+                            <td>36px → 48px, 粗体</td>
+                            <td>页面主标题</td>
+                        </tr>
+                        <tr>
+                            <td>H2标题</td>
+                            <td>text-3xl font-bold</td>
+                            <td>30px, 粗体</td>
+                            <td>区块标题</td>
+                        </tr>
+                        <tr>
+                            <td>H3标题</td>
+                            <td>text-xl font-semibold</td>
+                            <td>20px, 半粗体</td>
+                            <td>卡片标题</td>
+                        </tr>
+                        <tr>
+                            <td>正文</td>
+                            <td>text-base</td>
+                            <td>16px, 常规</td>
+                            <td>主要内容</td>
+                        </tr>
+                        <tr>
+                            <td>小字</td>
+                            <td>text-sm</td>
+                            <td>14px, 常规</td>
+                            <td>辅助信息</td>
+                        </tr>
+                        <tr>
+                            <td>说明文字</td>
+                            <td>text-xs</td>
+                            <td>12px, 常规</td>
+                            <td>标签、时间等</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>间距规范</h3>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Tailwind类名</th>
+                            <th>像素值</th>
+                            <th>使用场景</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>p-2, m-2</td>
+                            <td>8px</td>
+                            <td>紧密间距</td>
+                        </tr>
+                        <tr>
+                            <td>p-4, m-4</td>
+                            <td>16px</td>
+                            <td>标准间距</td>
+                        </tr>
+                        <tr>
+                            <td>p-6, m-6</td>
+                            <td>24px</td>
+                            <td>中等间距</td>
+                        </tr>
+                        <tr>
+                            <td>p-8, m-8</td>
+                            <td>32px</td>
+                            <td>较大间距</td>
+                        </tr>
+                        <tr>
+                            <td>gap-4</td>
+                            <td>16px</td>
+                            <td>网格间隙</td>
+                        </tr>
+                        <tr>
+                            <td>gap-6</td>
+                            <td>24px</td>
+                            <td>卡片间隙</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>响应式断点</h3>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>断点</th>
+                            <th>类名前缀</th>
+                            <th>最小宽度</th>
+                            <th>设备类型</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Mobile</td>
+                            <td>(默认)</td>
+                            <td>< 768px</td>
+                            <td>手机</td>
+                        </tr>
+                        <tr>
+                            <td>Tablet</td>
+                            <td>md:</td>
+                            <td>≥ 768px</td>
+                            <td>平板</td>
+                        </tr>
+                        <tr>
+                            <td>Desktop</td>
+                            <td>lg:</td>
+                            <td>≥ 1024px</td>
+                            <td>桌面</td>
+                        </tr>
+                        <tr>
+                            <td>Large Desktop</td>
+                            <td>xl:</td>
+                            <td>≥ 1280px</td>
+                            <td>大屏幕</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 用户流程 -->
+            <h2 class="section-title">用户流程</h2>
+            <div class="info-card">
+                <h3>核心用户旅程</h3>
+                <p><strong>新用户:</strong> 首页浏览 → 注册账户 → 订阅频道 → 收听节目 → 个人中心管理</p>
+                <p><strong>回访用户:</strong> 登录 → 个人中心 → 查看订阅更新 → 收听新节目 → 收藏/分享</p>
+                <p><strong>访客用户:</strong> 首页浏览 → 频道列表 → 频道详情 → 试听节目 → 注册转化</p>
+            </div>
+
+            <!-- 重要说明 -->
+            <div class="notes-section">
+                <h3>⚠️ 实施说明</h3>
+                <ul>
+                    <li>所有原型使用TailwindCSS CDN，生产环境应使用构建流程</li>
+                    <li>JavaScript仅用于演示交互，实际开发需要完整的状态管理</li>
+                    <li>图片使用Unsplash占位图，实际项目需要替换为真实内容</li>
+                    <li>前端实现必须1:1还原这些原型的视觉设计和交互效果</li>
+                    <li>所有交互状态（悬停、焦点、活跃、禁用）都已在原型中定义</li>
+                    <li>响应式断点和布局变化需要严格按照原型实现</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>📋 查看 <a href="DESIGN_SPEC.md" style="color: #3b82f6;">DESIGN_SPEC.md</a> 获取详细的实施规范</p>
+            <p>🔧 查看 <a href="RESTORATION_CHECKLIST.md" style="color: #3b82f6;">RESTORATION_CHECKLIST.md</a> 进行1:1还原验证</p>
+            <p>&copy; 2025 现代播客网站原型 - 仅供开发参考使用</p>
+        </div>
+    </div>
+
+    <script>
+        // 简单的页面交互
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为页面卡片添加点击反馈
+            const pageCards = document.querySelectorAll('.page-card');
+            pageCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-4px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+            });
+            
+            // 添加页面加载完成提示
+            console.log('🎧 播客网站原型加载完成！');
+            console.log('📱 支持响应式设计，可在不同设备上查看');
+            console.log('🎨 使用TailwindCSS构建，易于1:1还原');
+        });
+    </script>
+</body>
+</html>

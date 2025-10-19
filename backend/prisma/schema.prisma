@@ -1,0 +1,146 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 用户表 - 代表网站的注册用户
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  passwordHash    String   @map("password_hash")
+  username        String?  @db.VarChar(30)
+  avatarUrl       String?  @map("avatar_url") @db.Text
+  emailVerified   Boolean  @default(false) @map("email_verified")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  lastLoginAt     DateTime? @map("last_login_at")
+
+  // 关系
+  subscriptions   Subscription[]
+  favorites       Favorite[]
+  listenHistory   ListenHistory[]
+
+  @@map("users")
+  @@index([email])
+  @@index([createdAt])
+}
+
+// 播客频道表 - 代表播客频道/节目
+model PodcastChannel {
+  id              String   @id @default(cuid())
+  title           String   @db.VarChar(200)
+  description     String?  @db.Text
+  coverImageUrl   String?  @map("cover_image_url") @db.Text
+  category        String   @db.VarChar(50)
+  language        String   @default("zh-CN") @db.VarChar(10)
+  authorName      String   @map("author_name") @db.VarChar(100)
+  authorEmail     String?  @map("author_email") @db.VarChar(100)
+  websiteUrl      String?  @map("website_url") @db.Text
+  rssUrl          String?  @map("rss_url") @db.Text
+  isActive        Boolean  @default(true) @map("is_active")
+  subscriberCount Int      @default(0) @map("subscriber_count")
+  episodeCount    Int      @default(0) @map("episode_count")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  // 关系
+  episodes        Episode[]
+  subscriptions   Subscription[]
+  favorites       Favorite[]
+
+  @@map("podcast_channels")
+  @@index([category])
+  @@index([isActive])
+  @@index([createdAt])
+  @@index([subscriberCount])
+}
+
+// 播客节目表 - 代表单个播客节目
+model Episode {
+  id              String   @id @default(cuid())
+  channelId       String   @map("channel_id")
+  title           String   @db.VarChar(300)
+  description     String?  @db.Text
+  audioUrl        String   @map("audio_url") @db.Text
+  duration        Int?     // 秒数
+  fileSize        BigInt?  @map("file_size") // 字节数
+  episodeNumber   Int?     @map("episode_number")
+  seasonNumber    Int?     @map("season_number")
+  publishedAt     DateTime @map("published_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  // 关系
+  channel         PodcastChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  listenHistory   ListenHistory[]
+
+  @@map("episodes")
+  @@index([channelId])
+  @@index([publishedAt])
+  @@index([episodeNumber])
+}
+
+// 订阅表 - 用户订阅播客频道的关系
+model Subscription {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  channelId   String   @map("channel_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // 关系
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel     PodcastChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+  @@unique([userId, channelId])
+  @@index([userId])
+  @@index([channelId])
+  @@index([createdAt])
+}
+
+// 收藏表 - 用户收藏播客频道的关系
+model Favorite {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  channelId   String   @map("channel_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // 关系
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel     PodcastChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@map("favorites")
+  @@unique([userId, channelId])
+  @@index([userId])
+  @@index([channelId])
+  @@index([createdAt])
+}
+
+// 收听历史表 - 记录用户的播客收听历史
+model ListenHistory {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  episodeId   String   @map("episode_id")
+  progress    Int      @default(0) // 收听进度（秒数）
+  completed   Boolean  @default(false) // 是否收听完成
+  lastListenAt DateTime @default(now()) @map("last_listen_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // 关系
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  episode     Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+
+  @@map("listen_history")
+  @@unique([userId, episodeId])
+  @@index([userId])
+  @@index([episodeId])
+  @@index([lastListenAt])
+}

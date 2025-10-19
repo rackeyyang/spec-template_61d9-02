@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>频道列表 - 现代播客网站</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-primary-600">🎧 播客FM</h1>
+                    </div>
+                </div>
+                
+                <!-- 导航菜单 -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#" class="text-gray-600 hover:text-primary-600 transition duration-200">首页</a>
+                        <a href="#" class="text-primary-600 font-medium border-b-2 border-primary-600 pb-1">频道</a>
+                        <a href="#" class="text-gray-600 hover:text-primary-600 transition duration-200">分类</a>
+                        <a href="#" class="text-gray-600 hover:text-primary-600 transition duration-200">排行榜</a>
+                    </div>
+                </div>
+                
+                <!-- 用户操作 -->
+                <div class="flex items-center space-x-4">
+                    <!-- 搜索框 -->
+                    <div class="hidden md:block">
+                        <div class="relative">
+                            <input type="text" placeholder="搜索播客..." 
+                                   class="w-64 px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 用户菜单 -->
+                    <div class="flex items-center space-x-3">
+                        <button class="p-2 text-gray-600 hover:text-primary-600 hover:bg-gray-100 rounded-lg transition duration-200">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </button>
+                        <div class="relative">
+                            <button class="flex items-center space-x-2 p-2 text-gray-600 hover:text-primary-600 hover:bg-gray-100 rounded-lg transition duration-200">
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face" 
+                                     alt="用户头像" class="w-8 h-8 rounded-full">
+                                <span class="hidden md:block text-sm font-medium">用户名</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden">
+                    <button class="p-2 rounded-md text-gray-600 hover:text-primary-600 hover:bg-gray-100 transition duration-200">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- 页面标题和筛选 -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
+            <div class="mb-4 lg:mb-0">
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">播客频道</h1>
+                <p class="text-gray-600">发现优质播客内容，找到你感兴趣的频道</p>
+            </div>
+            
+            <!-- 筛选和排序 -->
+            <div class="flex flex-col sm:flex-row gap-4">
+                <!-- 分类筛选 -->
+                <div class="relative">
+                    <select class="appearance-none bg-white border border-gray-300 rounded-lg px-4 py-2 pr-8 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition min-w-[140px]">
+                        <option value="">所有分类</option>
+                        <option value="technology">科技</option>
+                        <option value="business">商业</option>
+                        <option value="entertainment">娱乐</option>
+                        <option value="education">教育</option>
+                        <option value="health">健康</option>
+                        <option value="music">音乐</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- 排序方式 -->
+                <div class="relative">
+                    <select class="appearance-none bg-white border border-gray-300 rounded-lg px-4 py-2 pr-8 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition min-w-[140px]">
+                        <option value="popular">最受欢迎</option>
+                        <option value="newest">最新创建</option>
+                        <option value="updated">最近更新</option>
+                        <option value="subscribers">订阅最多</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- 视图切换 -->
+                <div class="flex border border-gray-300 rounded-lg overflow-hidden">
+                    <button class="px-3 py-2 bg-primary-500 text-white transition duration-200" id="gridView">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                        </svg>
+                    </button>
+                    <button class="px-3 py-2 bg-white text-gray-600 hover:bg-gray-50 transition duration-200" id="listView">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 频道网格视图 -->
+        <div id="channelsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- 频道卡片 1 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 group cursor-pointer">
+                <div class="relative mb-4">
+                    <img src="https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=300&h=300&fit=crop&crop=center" 
+                         alt="科技前沿" class="w-full h-48 object-cover rounded-lg">
+                    <div class="absolute top-3 right-3">
+                        <button class="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center hover:bg-opacity-100 transition duration-200">
+                            <svg class="w-4 h-4 text-gray-600 hover:text-red-500 transition duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity flex items-center justify-center rounded-lg">
+                        <button class="w-16 h-16 bg-white bg-opacity-90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <svg class="w-6 h-6 text-primary-600 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <span class="inline-block px-2 py-1 bg-primary-100 text-primary-700 text-xs font-medium rounded-full">科技</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">科技前沿</h3>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-2">探讨最新科技趋势，分享前沿技术见解，带你了解科技世界的最新动态。每周邀请行业专家深度解析技术发展。</p>
+                <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    <div class="flex items-center space-x-4">
+                        <span>1.2万 订阅</span>
+                        <span>128 节目</span>
+                    </div>
+                    <span>每周更新</span>
+                </div>
+                <button class="w-full px-4 py-2 bg-primary-500 text-white font-medium rounded-lg hover:bg-primary-600 transition duration-200 min-h-[40px]">
+                    订阅频道
+                </button>
+            </div>
+
+            <!-- 频道卡片 2 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 group cursor-pointer">
+                <div class="relative mb-4">
+                    <img src="https://images.unsplash.com/photo-1556075798-4825dfaaf498?w=300&h=300&fit=crop&crop=center" 
+                         alt="商业洞察" class="w-full h-48 object-cover rounded-lg">
+                    <div class="absolute top-3 right-3">
+                        <button class="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center hover:bg-opacity-100 transition duration-200">
+                            <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity flex items-center justify-center rounded-lg">
+                        <button class="w-16 h-16 bg-white bg-opacity-90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <svg class="w-6 h-6 text-primary-600 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <span class="inline-block px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">商业</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">商业洞察</h3>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-2">深度解析商业案例，分享创业经验，助你在商业世界中获得成功。与知名企业家面对面交流。</p>
+                <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    <div class="flex items-center space-x-4">
+                        <span>8.5千 订阅</span>
+                        <span>95 节目</span>
+                    </div>
+                    <span>每周更新</span>
+                </div>
+                <button class="w-full px-4 py-2 bg-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-300 transition duration-200 min-h-[40px]">
+                    已订阅
+                </button>
+            </div>
+
+            <!-- 频道卡片 3 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 group cursor-pointer">
+                <div class="relative mb-4">
+                    <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop&crop=center" 
+                         alt="文化漫谈" class="w-full h-48 object-cover rounded-lg">
+                    <div class="absolute top-3 right-3">
+                        <button class="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center hover:bg-opacity-100 transition duration-200">
+                            <svg class="w-4 h-4 text-gray-600 hover:text-red-500 transition duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity flex items-center justify-center rounded-lg">
+                        <button class="w-16 h-16 bg-white bg-opacity-90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <svg class="w-6 h-6 text-primary-600 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <span class="inline-block px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">文化</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">文化漫谈</h3>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-2">畅谈文学艺术，探讨历史文化，在轻松的氛围中增长见识。与文化学者一起品味经典。</p>
+                <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    <div class="flex items-center space-x-4">
+                        <span>6.8千 订阅</span>
+                        <span>76 节目</span>
+                    </div>
+                    <span>每周更新</span>
+                </div>
+                <button class="w-full px-4 py-2 bg-primary-500 text-white font-medium rounded-lg hover:bg-primary-600 transition duration-200 min-h-[40px]">
+                    订阅频道
+                </button>
+            </div>
+
+            <!-- 频道卡片 4 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 group cursor-pointer">
+                <div class="relative mb-4">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=300&fit=crop&crop=center" 
+                         alt="健康生活" class="w-full h-48 object-cover rounded-lg">
+                    <div class="absolute top-3 right-3">
+                        <button class="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center hover:bg-opacity-100 transition duration-200">
+                            <svg class="w-4 h-4 text-gray-600 hover:text-red-500 transition duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity flex items-center justify-center rounded-lg">
+                        <button class="w-16 h-16 bg-white bg-opacity-90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <svg class="w-6 h-6 text-primary-600 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <span class="inline-block px-2 py-1 bg-orange-100 text-orange-700 text-xs font-medium rounded-full">健康</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">健康生活</h3>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-2">分享健康知识，传播养生理念，帮助你建立更好的生活方式。专业医生在线答疑解惑。</p>
+                <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    <div class="flex items-center space-x-4">
+                        <span>9.2千 订阅</span>
+                        <span>112 节目</span>
+                    </div>
+                    <span>每周更新</span>
+                </div>
+                <button class="w-full px-4 py-2 bg-primary-500 text-white font-medium rounded-lg hover:bg-primary-600 transition duration-200 min-h-[40px]">
+                    订阅频道
+                </button>
+            </div>
+
+            <!-- 更多频道卡片... -->
+            <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 group cursor-pointer">
+                <div class="relative mb-4">
+                    <img src="https://images.unsplash.com/photo-1493612276216-ee3925520721?w=300&h=300&fit=crop&crop=center" 
+                         alt="音乐世界" class="w-full h-48 object-cover rounded-lg">
+                    <div class="absolute top-3 right-3">
+                        <button class="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center hover:bg-opacity-100 transition duration-200">
+                            <svg class="w-4 h-4 text-gray-600 hover:text-red-500 transition duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity flex items-center justify-center rounded-lg">
+                        <button class="w-16 h-16 bg-white bg-opacity-90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <svg class="w-6 h-6 text-primary-600 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <span class="inline-block px-2 py-1 bg-pink-100 text-pink-700 text-xs font-medium rounded-full">音乐</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">音乐世界</h3>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-2">探索音乐的魅力，分享音乐背后的故事，与音乐人面对面交流创作心得。</p>
+                <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    <div class="flex items-center space-x-4">
+                        <span>5.3千 订阅</span>
+                        <span>89 节目</span>
+                    </div>
+                    <span>每周更新</span>
+                </div>
+                <button class="w-full px-4 py-2 bg-primary-500 text-white font-medium rounded-lg hover:bg-primary-600 transition duration-200 min-h-[40px]">
+                    订阅频道
+                </button>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 group cursor-pointer">
+                <div class="relative mb-4">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop&crop=center" 
+                         alt="历史故事" class="w-full h-48 object-cover rounded-lg">
+                    <div class="absolute top-3 right-3">
+                        <button class="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center hover:bg-opacity-100 transition duration-200">
+                            <svg class="w-4 h-4 text-gray-600 hover:text-red-500 transition duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity flex items-center justify-center rounded-lg">
+                        <button class="w-16 h-16 bg-white bg-opacity-90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <svg class="w-6 h-6 text-primary-600 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <span class="inline-block px-2 py-1 bg-yellow-100 text-yellow-700 text-xs font-medium rounded-full">历史</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">历史故事</h3>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-2">重温历史经典，探寻历史真相，用故事的方式讲述过去的精彩。</p>
+                <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    <div class="flex items-center space-x-4">
+                        <span>7.1千 订阅</span>
+                        <span>134 节目</span>
+                    </div>
+                    <span>每周更新</span>
+                </div>
+                <button class="w-full px-4 py-2 bg-primary-500 text-white font-medium rounded-lg hover:bg-primary-600 transition duration-200 min-h-[40px]">
+                    订阅频道
+                </button>
+            </div>
+        </div>
+
+        <!-- 分页 -->
+        <div class="flex items-center justify-between mt-12">
+            <div class="text-sm text-gray-500">
+                显示 1-12 个，共 156 个频道
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <button class="px-3 py-2 border border-gray-300 rounded-lg text-gray-500 hover:bg-gray-50 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    上一页
+                </button>
+                
+                <div class="flex space-x-1">
+                    <button class="px-3 py-2 bg-primary-500 text-white rounded-lg">1</button>
+                    <button class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition duration-200">2</button>
+                    <button class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition duration-200">3</button>
+                    <span class="px-3 py-2 text-gray-500">...</span>
+                    <button class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition duration-200">13</button>
+                </div>
+                
+                <button class="px-3 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition duration-200">
+                    下一页
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 视图切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const gridViewBtn = document.getElementById('gridView');
+            const listViewBtn = document.getElementById('listView');
+            const channelsGrid = document.getElementById('channelsGrid');
+            
+            gridViewBtn.addEventListener('click', function() {
+                // 切换到网格视图
+                this.classList.add('bg-primary-500', 'text-white');
+                this.classList.remove('bg-white', 'text-gray-600');
+                listViewBtn.classList.add('bg-white', 'text-gray-600');
+                listViewBtn.classList.remove('bg-primary-500', 'text-white');
+                
+                channelsGrid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6';
+            });
+            
+            listViewBtn.addEventListener('click', function() {
+                // 切换到列表视图
+                this.classList.add('bg-primary-500', 'text-white');
+                this.classList.remove('bg-white', 'text-gray-600');
+                gridViewBtn.classList.add('bg-white', 'text-gray-600');
+                gridViewBtn.classList.remove('bg-primary-500', 'text-white');
+                
+                channelsGrid.className = 'space-y-4';
+                alert('列表视图功能（原型演示）');
+            });
+            
+            // 订阅按钮功能
+            const subscribeButtons = document.querySelectorAll('button');
+            subscribeButtons.forEach(button => {
+                if (button.textContent.includes('订阅频道')) {
+                    button.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        this.textContent = '已订阅';
+                        this.classList.remove('bg-primary-500', 'hover:bg-primary-600');
+                        this.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+                    });
+                } else if (button.textContent.includes('已订阅')) {
+                    button.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        this.textContent = '订阅频道';
+                        this.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+                        this.classList.add('bg-primary-500', 'hover:bg-primary-600');
+                    });
+                }
+            });
+            
+            // 收藏按钮功能
+            const favoriteButtons = document.querySelectorAll('svg[viewBox="0 0 24 24"]');
+            favoriteButtons.forEach(svg => {
+                if (svg.querySelector('path[d*="4.318"]')) {
+                    svg.parentElement.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const path = this.querySelector('path');
+                        if (this.querySelector('svg').classList.contains('text-red-500')) {
+                            // 取消收藏
+                            this.querySelector('svg').classList.remove('text-red-500');
+                            this.querySelector('svg').classList.add('text-gray-600');
+                            path.setAttribute('fill', 'none');
+                            path.setAttribute('stroke', 'currentColor');
+                        } else {
+                            // 添加收藏
+                            this.querySelector('svg').classList.remove('text-gray-600');
+                            this.querySelector('svg').classList.add('text-red-500');
+                            path.setAttribute('fill', 'currentColor');
+                            path.removeAttribute('stroke');
+                        }
+                    });
+                }
+            });
+            
+            // 频道卡片点击
+            const channelCards = document.querySelectorAll('.group.cursor-pointer');
+            channelCards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (!e.target.closest('button')) {
+                        alert('跳转到频道详情页（原型演示）');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,979 @@
+openapi: 3.0.3
+info:
+  title: 现代播客网站 API
+  description: 播客网站的RESTful API规范，支持用户认证、播客浏览、订阅管理等功能
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: api-support@podcast-website.com
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: 开发环境
+  - url: https://api.podcast-website.com/v1
+    description: 生产环境
+
+paths:
+  # 认证相关API
+  /auth/register:
+    post:
+      summary: 用户注册
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 邮箱已存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      summary: 用户登录
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: 认证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/logout:
+    post:
+      summary: 用户退出登录
+      tags: [Authentication]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 退出成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /auth/refresh:
+    post:
+      summary: 刷新访问令牌
+      tags: [Authentication]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 刷新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+
+  # 播客频道API
+  /channels:
+    get:
+      summary: 获取播客频道列表
+      tags: [Channels]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 频道列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelListResponse'
+
+  /channels/{channelId}:
+    get:
+      summary: 获取频道详情
+      tags: [Channels]
+      parameters:
+        - name: channelId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 频道详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelDetailResponse'
+        '404':
+          description: 频道不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /channels/{channelId}/episodes:
+    get:
+      summary: 获取频道的节目列表
+      tags: [Episodes]
+      parameters:
+        - name: channelId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 节目列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpisodeListResponse'
+
+  # 播客节目API
+  /episodes/{episodeId}:
+    get:
+      summary: 获取节目详情
+      tags: [Episodes]
+      parameters:
+        - name: episodeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 节目详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpisodeDetailResponse'
+        '404':
+          description: 节目不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # 订阅管理API
+  /subscriptions:
+    get:
+      summary: 获取用户订阅列表
+      tags: [Subscriptions]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 订阅列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionListResponse'
+
+    post:
+      summary: 订阅频道
+      tags: [Subscriptions]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscribeRequest'
+      responses:
+        '201':
+          description: 订阅成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '409':
+          description: 已经订阅该频道
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /subscriptions/{channelId}:
+    delete:
+      summary: 取消订阅频道
+      tags: [Subscriptions]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: channelId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 取消订阅成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '404':
+          description: 订阅不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # 收藏管理API
+  /favorites:
+    get:
+      summary: 获取用户收藏列表
+      tags: [Favorites]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 收藏列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FavoriteListResponse'
+
+    post:
+      summary: 收藏节目
+      tags: [Favorites]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FavoriteRequest'
+      responses:
+        '201':
+          description: 收藏成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FavoriteResponse'
+
+  /favorites/{episodeId}:
+    delete:
+      summary: 取消收藏节目
+      tags: [Favorites]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: episodeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 取消收藏成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  # 收听历史API
+  /listen-history:
+    get:
+      summary: 获取收听历史
+      tags: [ListenHistory]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 收听历史列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListenHistoryResponse'
+
+    post:
+      summary: 更新收听进度
+      tags: [ListenHistory]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProgressRequest'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  # 用户个人中心API
+  /profile:
+    get:
+      summary: 获取用户资料
+      tags: [Profile]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 用户资料
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+
+    put:
+      summary: 更新用户资料
+      tags: [Profile]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+
+  # 搜索API
+  /search:
+    get:
+      summary: 搜索播客和节目
+      tags: [Search]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [channels, episodes, all]
+            default: all
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 搜索结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # 请求模型
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        password:
+          type: string
+          minLength: 8
+          example: password123
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+          example: johndoe
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    SubscribeRequest:
+      type: object
+      required:
+        - channelId
+      properties:
+        channelId:
+          type: string
+          format: uuid
+        notificationEnabled:
+          type: boolean
+          default: true
+
+    FavoriteRequest:
+      type: object
+      required:
+        - episodeId
+      properties:
+        episodeId:
+          type: string
+          format: uuid
+        notes:
+          type: string
+          maxLength: 500
+
+    UpdateProgressRequest:
+      type: object
+      required:
+        - episodeId
+        - progressSeconds
+      properties:
+        episodeId:
+          type: string
+          format: uuid
+        progressSeconds:
+          type: integer
+          minimum: 0
+        completed:
+          type: boolean
+          default: false
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+        avatarUrl:
+          type: string
+          format: uri
+
+    # 响应模型
+    AuthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            user:
+              $ref: '#/components/schemas/User'
+            accessToken:
+              type: string
+            refreshToken:
+              type: string
+            expiresIn:
+              type: integer
+
+    TokenResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            accessToken:
+              type: string
+            expiresIn:
+              type: integer
+
+    ChannelListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            channels:
+              type: array
+              items:
+                $ref: '#/components/schemas/Channel'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+
+    ChannelDetailResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/ChannelDetail'
+
+    EpisodeListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            episodes:
+              type: array
+              items:
+                $ref: '#/components/schemas/Episode'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+
+    EpisodeDetailResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/EpisodeDetail'
+
+    SubscriptionListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            subscriptions:
+              type: array
+              items:
+                $ref: '#/components/schemas/Subscription'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+
+    SubscriptionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/Subscription'
+
+    FavoriteListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            favorites:
+              type: array
+              items:
+                $ref: '#/components/schemas/Favorite'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+
+    FavoriteResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/Favorite'
+
+    ListenHistoryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            history:
+              type: array
+              items:
+                $ref: '#/components/schemas/ListenHistory'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+
+    UserProfileResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/UserProfile'
+
+    SearchResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            channels:
+              type: array
+              items:
+                $ref: '#/components/schemas/Channel'
+            episodes:
+              type: array
+              items:
+                $ref: '#/components/schemas/Episode'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+
+    # 实体模型
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        avatarUrl:
+          type: string
+          format: uri
+        emailVerified:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    UserProfile:
+      allOf:
+        - $ref: '#/components/schemas/User'
+        - type: object
+          properties:
+            subscriptionCount:
+              type: integer
+            favoriteCount:
+              type: integer
+            totalListenTime:
+              type: integer
+
+    Channel:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        coverImageUrl:
+          type: string
+          format: uri
+        author:
+          type: string
+        category:
+          type: string
+        language:
+          type: string
+        subscriberCount:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ChannelDetail:
+      allOf:
+        - $ref: '#/components/schemas/Channel'
+        - type: object
+          properties:
+            websiteUrl:
+              type: string
+              format: uri
+            rssFeedUrl:
+              type: string
+              format: uri
+            episodeCount:
+              type: integer
+            isSubscribed:
+              type: boolean
+              description: 当前用户是否已订阅（需要认证）
+
+    Episode:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        channelId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        audioUrl:
+          type: string
+          format: uri
+        durationSeconds:
+          type: integer
+        fileSizeBytes:
+          type: integer
+        episodeNumber:
+          type: integer
+        seasonNumber:
+          type: integer
+        publishedAt:
+          type: string
+          format: date-time
+        playCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    EpisodeDetail:
+      allOf:
+        - $ref: '#/components/schemas/Episode'
+        - type: object
+          properties:
+            channel:
+              $ref: '#/components/schemas/Channel'
+            transcript:
+              type: string
+            isFavorited:
+              type: boolean
+              description: 当前用户是否已收藏（需要认证）
+            listenProgress:
+              type: object
+              description: 当前用户的收听进度（需要认证）
+              properties:
+                progressSeconds:
+                  type: integer
+                completed:
+                  type: boolean
+
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        channel:
+          $ref: '#/components/schemas/Channel'
+        subscribedAt:
+          type: string
+          format: date-time
+        notificationEnabled:
+          type: boolean
+
+    Favorite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        episode:
+          $ref: '#/components/schemas/Episode'
+        notes:
+          type: string
+        favoritedAt:
+          type: string
+          format: date-time
+
+    ListenHistory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        episode:
+          $ref: '#/components/schemas/Episode'
+        progressSeconds:
+          type: integer
+        completed:
+          type: boolean
+        listenCount:
+          type: integer
+        lastListenedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+        hasNext:
+          type: boolean
+        hasPrev:
+          type: boolean
+
+tags:
+  - name: Authentication
+    description: 用户认证相关API
+  - name: Channels
+    description: 播客频道管理
+  - name: Episodes
+    description: 播客节目管理
+  - name: Subscriptions
+    description: 订阅管理
+  - name: Favorites
+    description: 收藏管理
+  - name: ListenHistory
+    description: 收听历史
+  - name: Profile
+    description: 用户个人中心
+  - name: Search
+    description: 搜索功能
